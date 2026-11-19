@@ -1,150 +1,119 @@
 <!DOCTYPE html>
-<html lang="es" class="h-full bg-slate-900 text-slate-100">
+<html lang="es" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Respuestas - Encuesta de Operaciones y Sistemas</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f0f9ff',
-                            500: '#0284c7',
-                            600: '#0369a1',
-                            700: '#075985',
-                            900: '#0c4a6e',
-                        }
-                    }
-                }
-            }
-        }
+        tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } }
     </script>
     <style>
-        /* Custom scrollbars */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        :root {
+            --bg: #070b16;
+            --card: rgba(15, 23, 42, 0.72);
+            --border: rgba(148, 163, 184, 0.14);
         }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
+        html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+        body {
+            background:
+                radial-gradient(900px 480px at 8% -8%, rgba(37, 99, 235, 0.20), transparent 60%),
+                radial-gradient(760px 420px at 100% 0%, rgba(16, 185, 129, 0.12), transparent 60%),
+                var(--bg);
+            background-attachment: fixed;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 3px;
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0b1220; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1.1rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-        .chart-scroll {
-            width: 100%;
-            overflow-x: auto;
-            overflow-y: hidden;
-        }
+        .section-eyebrow { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; color: #60a5fa; }
+        .chart-scroll { width: 100%; overflow-x: auto; overflow-y: hidden; }
+        .chip { display: inline-flex; align-items: center; gap: .3rem; padding: .12rem .55rem; border-radius: 999px; font-size: .65rem; font-weight: 600; border: 1px solid var(--border); background: rgba(30, 41, 59, .8); color: #cbd5e1; }
+        .legend-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+        details > summary { list-style: none; cursor: pointer; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] .chev { transform: rotate(90deg); }
+        .chev { transition: transform .15s ease; }
+        .theme-bar { height: 6px; border-radius: 999px; background: rgba(51, 65, 85, .6); overflow: hidden; }
+        .theme-bar > span { display: block; height: 100%; border-radius: 999px; }
+        thead th { position: sticky; top: 0; z-index: 20; }
+        td.sticky-col, th.sticky-col { position: sticky; left: 0; z-index: 15; background: #0b1220; }
+        thead th.sticky-col { z-index: 30; }
         @media (max-width: 640px) {
-            .mobile-actions {
-                width: 100%;
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 0.5rem;
-            }
-            .mobile-actions button {
-                justify-content: center;
-                min-width: 0;
-                white-space: nowrap;
-            }
-            .mobile-actions > * {
-                margin-left: 0 !important;
-            }
-            .mobile-actions button:last-child {
-                grid-column: 1 / -1;
-            }
-            .chart-scroll .chart-canvas-wide {
-                min-width: 620px;
-            }
+            .mobile-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+            .mobile-actions button { justify-content: center; white-space: nowrap; }
+            .mobile-actions button:last-child { grid-column: 1 / -1; }
+            .chart-scroll .chart-canvas-wide { min-width: 620px; }
         }
     </style>
 </head>
-<body class="h-full flex flex-col font-sans antialiased bg-slate-950 text-slate-100">
+<body class="h-full flex flex-col font-sans antialiased text-slate-100">
 
-    <!-- Top Navigation Header -->
-    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                <div class="mobile-actions flex items-center space-x-3">
-                    <div class="bg-gradient-to-tr from-blue-600 to-indigo-500 p-2.5 rounded-xl text-white shadow-lg shadow-blue-500/20">
-                        <i class="fa-solid font-bold fa-chart-pie text-xl"></i>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-br from-blue-500 to-indigo-600 p-2.5 rounded-xl text-white shadow-lg shadow-blue-500/25">
+                        <i class="fa-solid fa-chart-pie text-lg"></i>
                     </div>
                     <div>
-                        <h1 class="font-bold text-lg text-white leading-tight">Respuestas de la encuesta</h1>
-                        <p class="text-xs text-slate-400">Resumen de Google Forms</p>
+                        <h1 class="font-extrabold text-base sm:text-lg text-white leading-tight">Encuesta de Operaciones y Sistemas</h1>
+                        <p class="text-xs text-slate-400">Resultados ANTES vs AHORA · Google Forms</p>
                     </div>
                 </div>
-
-                <!-- Global Controls / Quick Actions -->
-                <div class="flex items-center space-x-3">
-                    <button onclick="resetFilters()" class="px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-rotate-left"></i> Restablecer filtros
+                <div class="mobile-actions flex items-center gap-2">
+                    <button onclick="resetFilters()" class="px-3 py-2 text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> Restablecer
                     </button>
-                    <button onclick="exportToCSV()" class="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-lg shadow-md transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-download"></i> Exportar Datos
+                    <button onclick="exportToCSV()" class="px-3 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg shadow-md shadow-blue-600/20 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> Exportar datos
                     </button>
-                    <button onclick="copyFilteredUrl()" class="px-3 py-1.5 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shadow-md transition flex items-center gap-1.5">
+                    <button onclick="copyFilteredUrl()" class="px-3 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-link"></i> Compartir filtro
                     </button>
                 </div>
             </div>
+            <nav class="flex gap-2 pb-3 overflow-x-auto text-xs">
+                <a href="#resultados" class="chip hover:text-white hover:border-blue-500/50 whitespace-nowrap"><i class="fa-solid fa-chart-simple"></i> Resultados por proceso</a>
+                <a href="#abiertas" class="chip hover:text-white hover:border-blue-500/50 whitespace-nowrap"><i class="fa-solid fa-comments"></i> Respuestas abiertas</a>
+                <a href="#detalle" class="chip hover:text-white hover:border-blue-500/50 whitespace-nowrap"><i class="fa-solid fa-table"></i> Detalle</a>
+            </nav>
         </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
 
-        <!-- Dynamic Filter Bar & Segment Banner -->
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <!-- Filtros -->
+        <section class="card p-5">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div class="space-y-1">
-                    <span class="text-xs font-semibold tracking-wider uppercase text-blue-400">Resumen de respuestas</span>
+                    <span class="section-eyebrow">Resumen de respuestas</span>
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-building text-slate-400 text-lg"></i>
-                        <h2 id="selected-segment-title" class="text-xl font-bold text-white">Todas las respuestas</h2>
+                        <h2 id="selected-segment-title" class="text-2xl font-extrabold text-white">Todas las respuestas</h2>
                     </div>
                 </div>
-
-                <!-- Dropdown Selectors -->
-                <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+                <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-end gap-3">
                     <div class="w-full sm:w-auto">
                         <label for="company-filter" class="block text-xs font-medium text-slate-400 mb-1">Canal</label>
-                        <select id="company-filter" onchange="applyFilters()" class="w-full sm:w-64 bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-2.5 outline-none transition">
+                        <select id="company-filter" onchange="applyFilters()" class="w-full sm:w-60 bg-slate-800/80 border border-slate-700 text-slate-200 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-2.5 outline-none transition">
                             <option value="ALL">Todos los canales</option>
-                            <option value="FINCAS">FINCAS</option>
-                            <option value="NR01">NR01</option>
-                            <option value="CDD">CDD</option>
-                            <option value="Global">Global</option>
-                            <option value="FAHO">FAHO</option>
-                            <option value="FANI">FANI</option>
-                            <option value="FAPA">FAPA</option>
-                            <option value="FACR">FACR</option>
                         </select>
                     </div>
-
                     <div class="w-full sm:w-auto">
-                        <label for="time-filter" class="block text-xs font-medium text-slate-400 mb-1">Tiempo de respuesta</label>
-                        <select id="time-filter" onchange="applyFilters()" class="w-full sm:w-48 bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-2.5 outline-none transition">
+                        <label for="time-filter" class="block text-xs font-medium text-slate-400 mb-1">Tiempo de respuesta (ANTES)</label>
+                        <select id="time-filter" onchange="applyFilters()" class="w-full sm:w-56 bg-slate-800/80 border border-slate-700 text-slate-200 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-2.5 outline-none transition">
                             <option value="ALL">Todos los tiempos</option>
                             <option value="less5">Menos de 5-10 mins</option>
                             <option value="10-20">Entre 10-20 mins</option>
@@ -155,76 +124,72 @@
             </div>
         </section>
 
-        <!-- KPI Metrics Grid -->
-        <section class="hidden">
-            <!-- KPI 1 -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between shadow-lg hover:border-slate-700 transition">
-                <div>
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total de respuestas</p>
-                    <h3 id="kpi-total-responses" class="text-3xl font-extrabold text-white mt-1">0</h3>
-                    <p class="text-xs text-emerald-400 mt-1"><i class="fa-solid fa-arrow-trend-up"></i> 100% Cobertura</p>
-                </div>
-                <div class="w-12 h-12 bg-blue-500/10 border border-blue-500/20 text-blue-400 rounded-xl flex items-center justify-center text-xl">
-                    <i class="fa-solid fa-users"></i>
-                </div>
-            </div>
-
-            <!-- KPI 2 -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between shadow-lg hover:border-slate-700 transition">
-                <div>
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Respuestas rápidas ANTES</p>
-                    <h3 id="kpi-avg-time-d365" class="text-3xl font-extrabold text-white mt-1">0 min</h3>
-                    <p id="kpi-d365-status" class="text-xs text-slate-400 mt-1">Respuestas registradas</p>
-                </div>
-                <div class="w-12 h-12 bg-purple-500/10 border border-purple-500/20 text-purple-400 rounded-xl flex items-center justify-center text-xl">
-                    <i class="fa-solid fa-clock"></i>
+        <!-- KPIs -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card p-5">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total de respuestas</p>
+                        <h3 id="kpi-total-responses" class="text-3xl font-extrabold text-white mt-1">0</h3>
+                        <p id="kpi-channels" class="text-xs text-slate-400 mt-1">0 canales</p>
+                    </div>
+                    <div class="w-10 h-10 bg-blue-500/10 border border-blue-500/20 text-blue-400 rounded-xl flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
                 </div>
             </div>
-
-            <!-- KPI 3 -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between shadow-lg hover:border-slate-700 transition">
-                <div>
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Respuestas rápidas AHORA</p>
-                    <h3 id="kpi-avg-time-sales" class="text-3xl font-extrabold text-white mt-1">0 min</h3>
-                    <p id="kpi-sales-status" class="text-xs text-slate-400 mt-1">Respuestas registradas</p>
-                </div>
-                <div class="w-12 h-12 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl flex items-center justify-center text-xl">
-                    <i class="fa-solid fa-mobile-screen"></i>
+            <div class="card p-5">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Redujeron tiempo de OV</p>
+                        <h3 id="kpi-improved" class="text-3xl font-extrabold text-emerald-400 mt-1">0%</h3>
+                        <p id="kpi-improved-sub" class="text-xs text-slate-400 mt-1">0 personas</p>
+                    </div>
+                    <div class="w-10 h-10 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl flex items-center justify-center"><i class="fa-solid fa-arrow-trend-down"></i></div>
                 </div>
             </div>
-
-            <!-- KPI 4 -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between shadow-lg hover:border-slate-700 transition">
-                <div>
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">% de respuestas rápidas</p>
-                    <h3 id="kpi-satisfaction-rate" class="text-3xl font-extrabold text-emerald-400 mt-1">0%</h3>
-                    <p class="text-xs text-slate-400 mt-1">Según el tiempo indicado</p>
+            <div class="card p-5">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">OV en menos de 5-10 min</p>
+                        <h3 class="mt-1 flex items-baseline gap-2"><span id="kpi-fast-before" class="text-lg font-bold text-slate-400">0%</span><i class="fa-solid fa-arrow-right text-xs text-slate-500"></i><span id="kpi-fast-after" class="text-3xl font-extrabold text-white">0%</span></h3>
+                        <p class="text-xs text-slate-400 mt-1">ANTES → AHORA</p>
+                    </div>
+                    <div class="w-10 h-10 bg-purple-500/10 border border-purple-500/20 text-purple-400 rounded-xl flex items-center justify-center"><i class="fa-solid fa-bolt"></i></div>
                 </div>
-                <div class="w-12 h-12 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl flex items-center justify-center text-xl">
-                    <i class="fa-solid fa-thumbs-up"></i>
+            </div>
+            <div class="card p-5">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Sin dificultades actuales</p>
+                        <h3 id="kpi-nodiff" class="text-3xl font-extrabold text-amber-300 mt-1">0%</h3>
+                        <p id="kpi-nodiff-sub" class="text-xs text-slate-400 mt-1">0 personas</p>
+                    </div>
+                    <div class="w-10 h-10 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl flex items-center justify-center"><i class="fa-solid fa-thumbs-up"></i></div>
                 </div>
             </div>
         </section>
 
-        <!-- Resultados agrupados por actividad y momento -->
-        <section>
-            <div class="mb-4">
-                <h3 class="font-bold text-white text-lg">Resultados de la encuesta</h3>
-                <p class="text-xs text-slate-400">Cada bloque integra ANTES y AHORA en una dona de dos anillos y barras agrupadas.</p>
+        <!-- Resultados por proceso -->
+        <section id="resultados">
+            <div class="mb-5">
+                <span class="section-eyebrow">Resultados</span>
+                <h3 class="font-extrabold text-white text-xl mt-1">Resultados por categoría de proceso</h3>
+                <p class="text-xs text-slate-400 mt-1 max-w-3xl">Cada indicador compara ANTES y AHORA: la dona muestra dos anillos (exterior = ANTES, interior = AHORA) y las barras el detalle por canal.</p>
             </div>
-            <div id="question-charts" class="space-y-6"></div>
+            <div id="question-charts" class="space-y-8"></div>
         </section>
 
-        <section>
-            <div class="mb-4">
-                <h3 class="font-bold text-white text-lg">Resumen de respuestas abiertas</h3>
-                <p class="text-xs text-slate-400">Se agrupan respuestas equivalentes como “No”, “Ninguna”, “Ninguno”, “Nada” y “Todo bien”. Las demás se muestran como respuestas principales.</p>
+        <!-- Preguntas abiertas -->
+        <section id="abiertas">
+            <div class="mb-5">
+                <span class="section-eyebrow">Voz de los usuarios</span>
+                <h3 class="font-extrabold text-white text-xl mt-1">Preguntas abiertas por tema</h3>
+                <p class="text-xs text-slate-400 mt-1 max-w-3xl">Las respuestas se agrupan automáticamente por tema. Una respuesta puede pertenecer a más de un tema. Las respuestas equivalentes a “No”, “Ninguna”, “Todo bien”, etc. se consolidan en “Sin observaciones”. Despliega cada tema para ver los comentarios originales.</p>
             </div>
-            <div id="open-response-summary" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+            <div id="open-response-summary" class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start"></div>
         </section>
 
-        <!-- Detailed Table of Survey Responses -->
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        <!-- Tabla -->
+        <section id="detalle" class="card overflow-hidden">
             <div class="p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h3 class="font-bold text-white text-base">Todas las respuestas</h3>
@@ -232,69 +197,48 @@
                 </div>
                 <div class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-500 text-xs"></i>
-                    <input type="text" id="table-search" onkeyup="filterTable()" placeholder="Buscar en respuestas..." class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl pl-9 pr-4 py-2 w-full sm:w-64 focus:ring-2 focus:ring-blue-500 outline-none">
+                    <input type="text" id="table-search" onkeyup="filterTable()" placeholder="Buscar en respuestas..." class="bg-slate-800/80 border border-slate-700 text-slate-200 text-xs rounded-xl pl-9 pr-4 py-2.5 w-full sm:w-72 focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
             </div>
-
             <div class="max-h-[70vh] overflow-auto">
                 <table class="min-w-[3200px] w-full text-left text-xs text-slate-300">
-                    <thead class="bg-slate-950 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
-                        <tr>
-                            <th class="py-3 px-4">Canal</th>
-                        </tr>
-                    </thead>
-                    <tbody id="survey-table-body" class="divide-y divide-slate-800/60">
-                        <!-- Dynamic table rows -->
-                    </tbody>
+                    <thead class="bg-slate-950 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800"><tr><th class="py-3 px-4">Canal</th></tr></thead>
+                    <tbody id="survey-table-body" class="divide-y divide-slate-800/60"></tbody>
                 </table>
             </div>
-
             <div class="p-4 bg-slate-950/50 border-t border-slate-800 flex items-center justify-between text-xs text-slate-500">
                 <span id="table-row-count">Mostrando 0 registros</span>
                 <span>Fuente: Google Forms</span>
             </div>
         </section>
-
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-slate-900 border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+    <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
         <p>© 2026 Respuestas de la encuesta. Todos los derechos reservados.</p>
     </footer>
 
     <script src="respuestas-data.js"></script>
-    <!-- Application Scripting -->
     <script>
+        Chart.defaults.font.family = 'Inter, sans-serif';
+        Chart.defaults.color = '#94a3b8';
+
         const columns = [
-            ['Canal', 'Canal'], ['#', '#'], ['Inicio', 'Inicio'], ['Fin', 'Fin'], ['Correo', 'Correo'], ['Nombre', 'Nombre'],
-            ['Tiempo ANTES (OV)', 'Tiempo ANTES (OV)'], ['Tiempo AHORA (OV)', 'Tiempo AHORA (OV)'],
-            ['Horas ANTES - Status/seguimiento', 'Horas ANTES - Status/seguimiento'], ['Horas ANTES - Inventario', 'Horas ANTES - Inventario'], ['Horas ANTES - Gestión de crédito', 'Horas ANTES - Gestión de crédito'],
-            ['Horas AHORA - Status/seguimiento', 'Horas AHORA - Status/seguimiento'], ['Horas AHORA - Inventario', 'Horas AHORA - Inventario'], ['Horas AHORA - Gestión de crédito', 'Horas AHORA - Gestión de crédito'],
-            ['Veces/sem ANTES - Status/seguimiento', 'Veces/sem ANTES - Status/seguimiento'], ['Veces/sem ANTES - Inventario', 'Veces/sem ANTES - Inventario'], ['Veces/sem ANTES - Gestión de crédito', 'Veces/sem ANTES - Gestión de crédito'],
-            ['Veces/sem AHORA - Status/seguimiento', 'Veces/sem AHORA - Status/seguimiento'], ['Veces/sem AHORA - Inventario', 'Veces/sem AHORA - Inventario'], ['Veces/sem AHORA - Gestión de crédito', 'Veces/sem AHORA - Gestión de crédito'],
-            ['Dificultad que aún experimenta', 'Dificultad que aún experimenta'], ['Aspectos a mejorar', 'Aspectos a mejorar'], ['Sugerencias y nuevas funcionalidades', 'Sugerencias y nuevas funcionalidades']
+            ['Canal'], ['#'], ['Inicio'], ['Fin'], ['Correo'], ['Nombre'],
+            ['Tiempo ANTES (OV)'], ['Tiempo AHORA (OV)'],
+            ['Horas ANTES - Status/seguimiento'], ['Horas ANTES - Inventario'], ['Horas ANTES - Gestión de crédito'],
+            ['Horas AHORA - Status/seguimiento'], ['Horas AHORA - Inventario'], ['Horas AHORA - Gestión de crédito'],
+            ['Veces/sem ANTES - Status/seguimiento'], ['Veces/sem ANTES - Inventario'], ['Veces/sem ANTES - Gestión de crédito'],
+            ['Veces/sem AHORA - Status/seguimiento'], ['Veces/sem AHORA - Inventario'], ['Veces/sem AHORA - Gestión de crédito'],
+            ['Dificultad que aún experimenta'], ['Aspectos a mejorar'], ['Sugerencias y nuevas funcionalidades']
         ];
         const esc = value => String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
-        const chartColors = ['#4f81bd', '#c00000', '#9bbb59', '#8064a2', '#4bacc6', '#f79646'];
+
+        /* ---------- Colores y orden de respuestas ---------- */
+        const fallbackColors = ['#60a5fa', '#f472b6', '#34d399', '#a78bfa', '#22d3ee', '#fb923c'];
         const responseColorMap = {
-            'menos de 5-10 mins': '#4f81bd',
-            'entre 10-20 mins': '#c00000',
-            'entre 20-30 mins': '#9bbb59',
-            '40 mins o más': '#8064a2',
-            '0 a 1 hora': '#9bbb59',
-            '2 horas': '#4f81bd',
-            '3 horas': '#f79646',
-            '4 horas': '#8064a2',
-            '5 horas': '#4bacc6',
-            '6 horas': '#c00000',
-            'mas de 8 horas': '#c00000',
-            '0 a 1 vez': '#9bbb59',
-            '2 veces': '#4f81bd',
-            '3 veces': '#f79646',
-            '4 veces': '#8064a2',
-            '5 veces': '#4bacc6',
-            '6 veces': '#c00000',
-            'mas de 8 veces': '#c00000'
+            'menos de 5-10 mins': '#34d399', 'entre 10-20 mins': '#38bdf8', 'entre 20-30 mins': '#fbbf24', '40 mins o más': '#f87171',
+            '0 a 1 hora': '#34d399', '2 horas': '#38bdf8', '3 horas': '#818cf8', '4 horas': '#a78bfa', '5 horas': '#fbbf24', '6 horas': '#fb923c', 'mas de 8 horas': '#f87171',
+            '0 a 1 vez': '#34d399', '2 veces': '#38bdf8', '3 veces': '#818cf8', '4 veces': '#a78bfa', '5 veces': '#fbbf24', '6 veces': '#fb923c', 'mas de 8 veces': '#f87171'
         };
         const responseRankMap = {
             'menos de 5-10 mins': 1, 'entre 10-20 mins': 2, 'entre 20-30 mins': 3, '40 mins o más': 4,
@@ -302,58 +246,52 @@
             '0 a 1 vez': 1, '2 veces': 2, '3 veces': 3, '4 veces': 4, '5 veces': 5, '6 veces': 6, 'mas de 8 veces': 7
         };
         const normalizeResponse = value => String(value ?? '').trim().toLowerCase();
+        const rankOf = value => responseRankMap[normalizeResponse(value)] || 99;
         const colorForResponse = value => {
             const normalized = normalizeResponse(value);
             if (responseColorMap[normalized]) return responseColorMap[normalized];
             let hash = 0;
-            for (let index = 0; index < normalized.length; index += 1) hash = ((hash << 5) - hash) + normalized.charCodeAt(index);
-            return chartColors[Math.abs(hash) % chartColors.length];
+            for (let i = 0; i < normalized.length; i += 1) hash = ((hash << 5) - hash) + normalized.charCodeAt(i);
+            return fallbackColors[Math.abs(hash) % fallbackColors.length];
         };
-        const sortResponses = values => values.sort((a, b) => {
-            const rankDifference = (responseRankMap[normalizeResponse(a)] || 99) - (responseRankMap[normalizeResponse(b)] || 99);
-            return rankDifference || String(a).localeCompare(String(b));
-        });
+        const sortResponses = values => values.sort((a, b) => (rankOf(a) - rankOf(b)) || String(a).localeCompare(String(b)));
+
         const chartInstances = [];
         const chartPercentagesPlugin = {
             id: 'chartPercentages',
             afterDatasetsDraw(chart) {
                 const { ctx } = chart;
                 ctx.save();
-                ctx.font = '600 10px Inter, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillStyle = '#ffffff';
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
                 ctx.shadowBlur = 3;
-
                 if (chart.config.type === 'doughnut') {
+                    ctx.font = '700 10px Inter, sans-serif';
                     chart.data.datasets.forEach((dataset, datasetIndex) => {
-                        const total = dataset.data.reduce((sum, value) => sum + Number(value || 0), 0);
+                        const total = dataset.data.reduce((sum, v) => sum + Number(v || 0), 0);
                         if (!total) return;
                         chart.getDatasetMeta(datasetIndex).data.forEach((arc, index) => {
                             const value = Number(dataset.data[index] || 0);
-                            if (!arc || !value) return;
-                            const position = arc.tooltipPosition();
-                            ctx.fillText(`${Math.round(value / total * 100)}%`, position.x, position.y);
+                            if (!arc || !value || value / total < 0.06) return;
+                            const pos = arc.tooltipPosition();
+                            ctx.fillText(`${Math.round(value / total * 100)}%`, pos.x, pos.y);
                         });
                     });
                 }
-
                 if (chart.config.type === 'bar') {
-                    const totalsByStack = {};
-                    chart.data.datasets.forEach(dataset => {
-                        dataset.data.forEach((value, index) => {
-                            const stack = dataset.stack || 'default';
-                            totalsByStack[`${stack}-${index}`] = (totalsByStack[`${stack}-${index}`] || 0) + Number(value || 0);
-                        });
-                    });
+                    const totals = {};
+                    chart.data.datasets.forEach(ds => ds.data.forEach((v, i) => {
+                        const key = `${ds.stack || 'default'}-${i}`;
+                        totals[key] = (totals[key] || 0) + Number(v || 0);
+                    }));
                     chart.data.datasets.forEach((dataset, datasetIndex) => {
-                        const meta = chart.getDatasetMeta(datasetIndex);
-                        meta.data.forEach((bar, index) => {
+                        chart.getDatasetMeta(datasetIndex).data.forEach((bar, index) => {
                             const value = Number(dataset.data[index] || 0);
-                            const total = totalsByStack[`${dataset.stack || 'default'}-${index}`];
-                            if (!bar || !value || !total) return;
-                            ctx.font = bar.height < 16 ? '600 8px Inter, sans-serif' : '600 10px Inter, sans-serif';
+                            const total = totals[`${dataset.stack || 'default'}-${index}`];
+                            if (!bar || !value || !total || bar.height < 11) return;
+                            ctx.font = bar.height < 16 ? '700 8px Inter, sans-serif' : '700 10px Inter, sans-serif';
                             ctx.fillText(`${Math.round(value / total * 100)}%`, bar.x, bar.y);
                         });
                     });
@@ -362,28 +300,74 @@
             }
         };
         Chart.register(chartPercentagesPlugin);
+
         const activityGroups = [
-            { title: '1. SEGUIMIENTO DE MIS OV DE VENTA', before: { hours: 'Horas ANTES - Status/seguimiento', frequency: 'Veces/sem ANTES - Status/seguimiento' }, after: { hours: 'Horas AHORA - Status/seguimiento', frequency: 'Veces/sem AHORA - Status/seguimiento' } },
-            { title: '2. CONSULTA DE INVENTARIO', before: { hours: 'Horas ANTES - Inventario', frequency: 'Veces/sem ANTES - Inventario' }, after: { hours: 'Horas AHORA - Inventario', frequency: 'Veces/sem AHORA - Inventario' } },
-            { title: '3. SEGUIMIENTO A GESTIÓN DE CRÉDITO', before: { hours: 'Horas ANTES - Gestión de crédito', frequency: 'Veces/sem ANTES - Gestión de crédito' }, after: { hours: 'Horas AHORA - Gestión de crédito', frequency: 'Veces/sem AHORA - Gestión de crédito' } }
-        ];
-        const openResponseFields = [
-            'Dificultad que aún experimenta',
-            'Aspectos a mejorar',
-            'Sugerencias y nuevas funcionalidades'
+            { icon: 'fa-truck-fast', title: 'Seguimiento de órdenes de venta', description: 'Tiempo invertido y frecuencia de consulta del estado de las órdenes de venta.',
+              before: { hours: 'Horas ANTES - Status/seguimiento', frequency: 'Veces/sem ANTES - Status/seguimiento' }, after: { hours: 'Horas AHORA - Status/seguimiento', frequency: 'Veces/sem AHORA - Status/seguimiento' } },
+            { icon: 'fa-boxes-stacked', title: 'Consulta de inventario', description: 'Tiempo invertido y frecuencia de consulta de existencias e inventario.',
+              before: { hours: 'Horas ANTES - Inventario', frequency: 'Veces/sem ANTES - Inventario' }, after: { hours: 'Horas AHORA - Inventario', frequency: 'Veces/sem AHORA - Inventario' } },
+            { icon: 'fa-credit-card', title: 'Gestión de crédito', description: 'Tiempo invertido y frecuencia de consulta relacionada con la gestión de crédito.',
+              before: { hours: 'Horas ANTES - Gestión de crédito', frequency: 'Veces/sem ANTES - Gestión de crédito' }, after: { hours: 'Horas AHORA - Gestión de crédito', frequency: 'Veces/sem AHORA - Gestión de crédito' } }
         ];
 
+        /* ---------- Temas para preguntas abiertas ---------- */
+        const T = (id, label, icon, color, re) => ({ id, label, icon, color, re });
+        const themeDefs = {
+            velocidad: T('velocidad', 'Velocidad y rendimiento de la app', 'fa-gauge-high', '#f59e0b', /\blent[oa]?\b|rapid|velocidad|traba|tarda|carga\b|cargar|demora|tiempos de espera/),
+            estabilidad: T('estabilidad', 'Estabilidad y pérdida de información', 'fa-triangle-exclamation', '#ef4444', /se pierde|se borra|borra todo|me saca|saca\b|cierra la aplic|desde 0|no guarda|guarde|guardado|borrador|deja de funcionar|estabilidad|llamada|se trabaja/),
+            senal: T('senal', 'Señal e internet', 'fa-wifi', '#06b6d4', /senal|internet/),
+            inventario: T('inventario', 'Inventario y fechas de vencimiento', 'fa-boxes-stacked', '#8b5cf6', /inventario|existencia|disponibilidad|bodega|vencimiento|pendientes de entrega|cds/),
+            catalogo: T('catalogo', 'Catálogo de productos y presentaciones', 'fa-tags', '#a855f7', /novifor|foavet|no estan en el sistema|presentacion|fichas tecnicas|codigos|items que no|multidestino|productos y precios/),
+            precios: T('precios', 'Precios, promociones y listas', 'fa-percent', '#ec4899', /precio|promocion|promoviones|descuento/),
+            credito: T('credito', 'Crédito, bloqueos y ventas al contado', 'fa-lock', '#3b82f6', /contado|bloquead|bloqueo|liberacion|libere|reconfirm|confirmacion|confirmarlas|boleta|aprobar|credito|moneda/),
+            documentos: T('documentos', 'Facturas y descarga de documentos', 'fa-file-arrow-down', '#14b8a6', /factura|descargar|descarga|pdf|excel|recibos|estados? de cuenta/),
+            seguimiento: T('seguimiento', 'Seguimiento y estado de las órdenes', 'fa-route', '#0ea5e9', /estatus|seguimiento|estado de la orden|tracking|notificacion|ordenes abiertas/),
+            edicion: T('edicion', 'Edición y manejo de líneas de la OV', 'fa-pen-to-square', '#f97316', /modificar|editar|eliminar|eliminacion|correccion|cambios|lineas|repetir pedidos|errores de destino|sin finalizar/),
+            extensos: T('extensos', 'Pedidos extensos (muchas líneas)', 'fa-list-ol', '#eab308', /muchos items|grandes cantidades|ov muy grande|50 en adelante|muchos productos|gran cantidad|extens|repuestos/),
+            acceso: T('acceso', 'Acceso y simplicidad de uso', 'fa-right-to-bracket', '#22c55e', /ingreso|inicio de sesion|ventanas|simplificar|menos pasos|facilitar|practico|manejable|automatiz/),
+            actualizaciones: T('actualizaciones', 'Actualizaciones de la app e inventarios', 'fa-arrows-rotate', '#64748b', /actualizacion|actualizar/),
+            pais: T('pais', 'Filtros por país', 'fa-earth-americas', '#10b981', /\bpais|guatemala|nicaragua|filtr/),
+            reportes: T('reportes', 'Reportes y resúmenes', 'fa-chart-line', '#6366f1', /resumen|cumplimiento|limite|reporte|ventas del mes/),
+            proyecciones: T('proyecciones', 'Proyecciones y presupuesto', 'fa-bullseye', '#d946ef', /proyeccion|presupuesto/),
+            dispositivo: T('dispositivo', 'Otros dispositivos (tablet / computadora)', 'fa-tablet-screen-button', '#38bdf8', /tablet|computadora/),
+            logistica: T('logistica', 'Logística y respuesta de bodega', 'fa-dolly', '#fb7185', /logistica|entregar|tiempo y forma|personal de bodega/),
+            positivo: T('positivo', 'Valoración positiva', 'fa-face-smile', '#34d399', /ha mejorado|buen camino|bastante practico|buena herramienta|todo lo necesario|han mejorado|se han ido corrigiendo|marcha bien|bien facil|ya esta .* en la app/)
+        };
+        const themesByField = {
+            'Dificultad que aún experimenta': ['estabilidad', 'velocidad', 'senal', 'inventario', 'catalogo', 'precios', 'credito', 'seguimiento', 'documentos', 'edicion', 'extensos', 'pais', 'positivo'],
+            'Aspectos a mejorar': ['velocidad', 'estabilidad', 'inventario', 'catalogo', 'edicion', 'documentos', 'seguimiento', 'precios', 'acceso', 'actualizaciones', 'pais', 'extensos', 'reportes', 'proyecciones', 'senal', 'positivo'],
+            'Sugerencias y nuevas funcionalidades': ['documentos', 'seguimiento', 'inventario', 'precios', 'catalogo', 'reportes', 'edicion', 'estabilidad', 'dispositivo', 'acceso', 'velocidad', 'pais', 'proyecciones', 'credito', 'logistica', 'senal']
+        };
+        const openResponseCategories = [
+            { field: 'Dificultad que aún experimenta', title: 'Dificultades actuales', icon: 'fa-circle-exclamation', accent: 'text-rose-400', description: 'Problemas o bloqueos que todavía experimentan las personas usuarias.' },
+            { field: 'Aspectos a mejorar', title: 'Aspectos a mejorar', icon: 'fa-screwdriver-wrench', accent: 'text-amber-400', description: 'Cambios y oportunidades de mejora identificados en la operación.' },
+            { field: 'Sugerencias y nuevas funcionalidades', title: 'Sugerencias y nuevas funcionalidades', icon: 'fa-lightbulb', accent: 'text-emerald-400', description: 'Ideas y solicitudes para futuras versiones.' }
+        ];
+        const OTHERS = { id: 'otros', label: 'Otros comentarios', icon: 'fa-ellipsis', color: '#94a3b8' };
+        const NONE = { id: 'sin', label: 'Sin observaciones', icon: 'fa-check', color: '#475569' };
+
+        function normalizeOpenResponse(value) {
+            return normalizeResponse(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.,;:!?¿¡"']+/g, '').replace(/\s+/g, ' ').trim();
+        }
+        const emptyRe = /^(no|no aun|aun nada|aun no|nada|nada mas|nada mas|ningun[oa]?|ningua|bien|sugerencia|todo (bien|ok|perfecto|en orden|esta bien)( por ahora)?|hasta el momento( todo)? (bien|no|ok)|por (el|los) momentos?( todo)? ok|por el momento ok|sin (comentarios|observaciones|problemas)|no hay (problemas|dificultades)|no existe ninguna dificultad|ningun problema|ninguna dificultad|lo sugerido ya esta 3n la app|lo sugerido ya esta en la app)$/;
+        function themesFor(field, value) {
+            const text = normalizeOpenResponse(value);
+            if (!text || emptyRe.test(text)) return [NONE];
+            const found = (themesByField[field] || []).map(id => themeDefs[id]).filter(theme => theme.re.test(text));
+            return found.length ? found : [OTHERS];
+        }
+
+        /* ---------- Arranque ---------- */
         window.onload = () => {
-            initCharts();
             populateChannelFilter();
             restoreFiltersFromUrl();
-            applyFilters();
+            applyFilters(false);
         };
 
         function populateChannelFilter() {
             const select = document.getElementById('company-filter');
-            const channels = [...new Set(responseData.map(row => row['Canal']))].sort();
-            select.innerHTML = '<option value="ALL">Todos los canales</option>' + channels.map(channel => `<option value="${esc(channel)}">${esc(channel)}</option>`).join('');
+            const channels = [...new Set(responseData.map(row => row['Canal']))].filter(Boolean).sort();
+            select.innerHTML = '<option value="ALL">Todos los canales</option>' + channels.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
         }
 
         function restoreFiltersFromUrl() {
@@ -392,8 +376,8 @@
             const time = params.get('tiempo');
             const channelSelect = document.getElementById('company-filter');
             const timeSelect = document.getElementById('time-filter');
-            if (channel && [...channelSelect.options].some(option => option.value === channel)) channelSelect.value = channel;
-            if (time && [...timeSelect.options].some(option => option.value === time)) timeSelect.value = time;
+            if (channel && [...channelSelect.options].some(o => o.value === channel)) channelSelect.value = channel;
+            if (time && [...timeSelect.options].some(o => o.value === time)) timeSelect.value = time;
         }
 
         function updateUrlFromFilters() {
@@ -406,21 +390,29 @@
             window.history.replaceState({}, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
         }
 
+        function matchesTime(row, time) {
+            const before = row['Tiempo ANTES (OV)'] || '';
+            return time === 'ALL' || (time === 'less5' && before === 'Menos de 5-10 mins') || (time === '10-20' && before === 'Entre 10-20 mins') || (time === '20+' && (before === 'Entre 20-30 mins' || before === '40 mins o más'));
+        }
+
         function applyFilters(updateUrl = true) {
             const channel = document.getElementById('company-filter').value;
             const time = document.getElementById('time-filter').value;
             if (updateUrl) updateUrlFromFilters();
-            const filtered = responseData.filter(row => {
-                const channelMatch = channel === 'ALL' || row['Canal'] === channel;
-                const before = row['Tiempo ANTES (OV)'] || '';
-                const timeMatch = time === 'ALL' || (time === 'less5' && before === 'Menos de 5-10 mins') || (time === '10-20' && before === 'Entre 10-20 mins') || (time === '20+' && (before === 'Entre 20-30 mins' || before === '40 mins o más'));
-                return channelMatch && timeMatch;
-            });
+            const filtered = responseData.filter(row => (channel === 'ALL' || row['Canal'] === channel) && matchesTime(row, time));
             document.getElementById('selected-segment-title').innerText = channel === 'ALL' ? 'Todas las respuestas' : `Canal: ${channel}`;
-            updateKPIs(filtered); updateQuestionCharts(filtered); updateOpenResponseSummary(filtered); updateTable(filtered);
+            updateKPIs(filtered);
+            updateQuestionCharts(filtered);
+            updateOpenResponseSummary(filtered);
+            updateTable(filtered);
         }
 
-        function resetFilters() { document.getElementById('company-filter').value = 'ALL'; document.getElementById('time-filter').value = 'ALL'; document.getElementById('table-search').value = ''; applyFilters(); }
+        function resetFilters() {
+            document.getElementById('company-filter').value = 'ALL';
+            document.getElementById('time-filter').value = 'ALL';
+            document.getElementById('table-search').value = '';
+            applyFilters();
+        }
 
         async function copyFilteredUrl() {
             const url = window.location.href;
@@ -435,335 +427,206 @@
             }
         }
 
+        /* ---------- KPIs ---------- */
         function updateKPIs(data) {
-            document.getElementById('kpi-total-responses').innerText = data.length;
-            const before = data.filter(row => row['Tiempo ANTES (OV)'] === 'Menos de 5-10 mins').length;
-            const now = data.filter(row => row['Tiempo AHORA (OV)'] === 'Menos de 5-10 mins').length;
-            document.getElementById('kpi-avg-time-d365').innerText = `${before} respuestas`;
-            document.getElementById('kpi-avg-time-sales').innerText = `${now} respuestas`;
-            document.getElementById('kpi-satisfaction-rate').innerText = data.length ? `${Math.round(now / data.length * 100)}%` : '0%';
-            document.getElementById('kpi-d365-status').innerText = 'Tiempo ANTES (OV)';
-            document.getElementById('kpi-sales-status').innerText = 'Tiempo AHORA (OV)';
+            const total = data.length;
+            const pct = n => total ? Math.round(n / total * 100) : 0;
+            const improved = data.filter(r => rankOf(r['Tiempo AHORA (OV)']) < rankOf(r['Tiempo ANTES (OV)'])).length;
+            const fastBefore = data.filter(r => r['Tiempo ANTES (OV)'] === 'Menos de 5-10 mins').length;
+            const fastAfter = data.filter(r => r['Tiempo AHORA (OV)'] === 'Menos de 5-10 mins').length;
+            const noDiff = data.filter(r => r['Dificultad que aún experimenta'] && themesFor('Dificultad que aún experimenta', r['Dificultad que aún experimenta'])[0].id === 'sin').length;
+            document.getElementById('kpi-total-responses').innerText = total;
+            document.getElementById('kpi-channels').innerText = `${new Set(data.map(r => r['Canal'])).size} canales`;
+            document.getElementById('kpi-improved').innerText = `${pct(improved)}%`;
+            document.getElementById('kpi-improved-sub').innerText = `${improved} de ${total} personas`;
+            document.getElementById('kpi-fast-before').innerText = `${pct(fastBefore)}%`;
+            document.getElementById('kpi-fast-after').innerText = `${pct(fastAfter)}%`;
+            document.getElementById('kpi-nodiff').innerText = `${pct(noDiff)}%`;
+            document.getElementById('kpi-nodiff-sub').innerText = `${noDiff} de ${total} personas`;
         }
 
-        function chartOptions() {
-            return {
-                responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { labels: { color: '#cbd5e1', font: { family: 'Inter', size: 10 } } } },
-                scales: { x: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: '#1e293b' } } }
-            };
-        }
-
-        function initCharts() {}
-
+        /* ---------- Gráficas ---------- */
         function updateQuestionCharts(data) {
             chartInstances.splice(0).forEach(chart => chart.destroy());
             const container = document.getElementById('question-charts');
             const channels = [...new Set(data.map(row => row['Canal']).filter(Boolean))].sort();
             container.innerHTML = '';
+            if (!data.length) { container.innerHTML = '<div class="card p-8 text-center text-sm text-slate-400">No hay respuestas para este filtro.</div>'; return; }
 
             let chartNumber = 0;
-            const renderMetric = (beforeField, afterField, title) => {
-                const values = sortResponses([...new Set([
-                    ...data.map(row => row[beforeField]),
-                    ...data.map(row => row[afterField])
-                ].filter(Boolean))]);
+            const gridColor = 'rgba(148,163,184,0.12)';
+            const renderMetric = (parent, beforeField, afterField, title, subtitle) => {
+                const values = sortResponses([...new Set([...data.map(r => r[beforeField]), ...data.map(r => r[afterField])].filter(Boolean))]);
                 const generalId = `question-general-${chartNumber}`;
                 const channelId = `question-channel-${chartNumber++}`;
-                const section = document.createElement('div');
-                section.className = 'grid grid-cols-1 lg:grid-cols-2 gap-6';
-                section.innerHTML = `
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
-                        <h4 class="font-bold text-white text-sm mb-1">${esc(title)}</h4>
-                        <p class="text-xs text-slate-400 mb-3">Comparación integrada: ANTES (anillo interior) y AHORA (anillo exterior)</p>
+                const lowest = values[0];
+                const cnt = (field, value) => data.filter(r => r[field] === value).length;
+                const pctOf = n => Math.round(n / data.length * 100);
+                const wrapper = document.createElement('div');
+                wrapper.className = 'grid grid-cols-1 lg:grid-cols-2 gap-6';
+                wrapper.innerHTML = `
+                    <div class="card p-4 sm:p-5">
+                        <div class="flex items-start justify-between gap-3 mb-1">
+                            <h4 class="font-bold text-white text-sm">${esc(title)}</h4>
+                            ${lowest ? `<span class="chip" title="${esc(lowest)}"><span class="legend-dot" style="background:${colorForResponse(lowest)}"></span>${esc(lowest)}: ${pctOf(cnt(beforeField, lowest))}% → <b class="text-white">${pctOf(cnt(afterField, lowest))}%</b></span>` : ''}
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3">${esc(subtitle)} · anillo exterior = ANTES, interior = AHORA</p>
                         <div class="relative h-72"><canvas id="${generalId}"></canvas></div>
                     </div>
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
-                        <h4 class="font-bold text-white text-sm mb-1">${esc(title)}</h4>
-                        <p class="text-xs text-slate-400 mb-3">Personas por categoría y empresa o canal</p>
-                        <div class="chart-scroll"><div class="chart-canvas-wide relative h-72" style="min-width: ${Math.max(620, channels.length * 82)}px"><canvas id="${channelId}"></canvas></div></div>
+                    <div class="card p-4 sm:p-5">
+                        <h4 class="font-bold text-white text-sm mb-1">${esc(title)} por canal</h4>
+                        <p class="text-xs text-slate-400 mb-3">Personas por categoría · barra izquierda = ANTES, derecha = AHORA</p>
+                        <div class="chart-scroll"><div class="chart-canvas-wide relative h-72" style="min-width:${Math.max(620, channels.length * 82)}px"><canvas id="${channelId}"></canvas></div></div>
                     </div>`;
-                container.appendChild(section);
+                parent.appendChild(wrapper);
+
                 chartInstances.push(new Chart(document.getElementById(generalId), {
                     type: 'doughnut',
                     data: {
                         labels: values,
                         datasets: [
-                            { label: 'ANTES', data: values.map(value => data.filter(row => row[beforeField] === value).length), backgroundColor: values.map(value => colorForResponse(value)), borderColor: '#0f172a', borderWidth: 2, weight: 1 },
-                            { label: 'AHORA', data: values.map(value => data.filter(row => row[afterField] === value).length), backgroundColor: values.map(value => colorForResponse(value)), borderColor: '#0f172a', borderWidth: 2, weight: 0.62 }
+                            { label: 'ANTES', data: values.map(v => cnt(beforeField, v)), backgroundColor: values.map(colorForResponse), borderColor: '#0b1220', borderWidth: 2, weight: 1 },
+                            { label: 'AHORA', data: values.map(v => cnt(afterField, v)), backgroundColor: values.map(colorForResponse), borderColor: '#0b1220', borderWidth: 2, weight: 0.62 }
                         ]
                     },
-                    options: { responsive: true, maintainAspectRatio: false, cutout: '35%', plugins: { legend: { position: window.innerWidth < 640 ? 'bottom' : 'right', labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 12, padding: 8 } } } }
+                    options: {
+                        responsive: true, maintainAspectRatio: false, cutout: '35%',
+                        plugins: {
+                            legend: { position: window.innerWidth < 640 ? 'bottom' : 'right', labels: { color: '#ffffff', font: { size: 10 }, boxWidth: 10, boxHeight: 10, padding: 8, usePointStyle: true, pointStyle: 'rectRounded' } },
+                            tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label} · ${ctx.label}: ${ctx.parsed} personas` } }
+                        }
+                    }
                 }));
+
                 chartInstances.push(new Chart(document.getElementById(channelId), {
                     type: 'bar',
                     data: {
                         labels: channels,
                         datasets: [
-                            ...values.map(value => ({
-                                label: `ANTES · ${value}`,
-                                data: channels.map(channel => data.filter(row => row['Canal'] === channel && row[beforeField] === value).length),
-                                backgroundColor: colorForResponse(value),
-                                stack: 'ANTES',
-                                borderRadius: 3
-                            })),
-                            ...values.map(value => ({
-                                label: `AHORA · ${value}`,
-                                data: channels.map(channel => data.filter(row => row['Canal'] === channel && row[afterField] === value).length),
-                                backgroundColor: colorForResponse(value),
-                                stack: 'AHORA',
-                                borderRadius: 3
-                            }))
+                            ...values.map(v => ({ label: `ANTES · ${v}`, data: channels.map(c => data.filter(r => r['Canal'] === c && r[beforeField] === v).length), backgroundColor: colorForResponse(v), stack: 'ANTES', borderRadius: 3 })),
+                            ...values.map(v => ({ label: `AHORA · ${v}`, data: channels.map(c => data.filter(r => r['Canal'] === c && r[afterField] === v).length), backgroundColor: colorForResponse(v), stack: 'AHORA', borderRadius: 3 }))
                         ]
                     },
-                    options: { ...chartOptions(), plugins: { ...chartOptions().plugins, legend: { position: 'top', labels: { color: '#cbd5e1', font: { size: 10 } } }, tooltip: { callbacks: { footer: items => `Total: ${items.reduce((sum, item) => sum + item.parsed.y, 0)} personas` } } }, scales: { ...chartOptions().scales, x: { ...chartOptions().scales.x, stacked: true, title: { display: true, text: 'Empresa / canal', color: '#94a3b8' } }, y: { ...chartOptions().scales.y, stacked: true, title: { display: true, text: 'Personas', color: '#94a3b8' } } } }
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top', onClick: () => {},
+                                labels: { color: '#ffffff', font: { size: 10 }, boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'rectRounded',
+                                    generateLabels: () => values.map(v => ({ text: v, color: '#ffffff', fontColor: '#ffffff', fillStyle: colorForResponse(v), strokeStyle: colorForResponse(v), lineWidth: 0, hidden: false })) }
+                            },
+                            tooltip: { callbacks: { footer: items => `Total: ${items.reduce((s, i) => s + i.parsed.y, 0)} personas` } }
+                        },
+                        scales: {
+                            x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false }, title: { display: true, text: 'Canal', color: '#94a3b8' } },
+                            y: { stacked: true, beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: gridColor }, title: { display: true, text: 'Personas', color: '#94a3b8' } }
+                        }
+                    }
                 }));
             };
 
-            const ovSection = document.createElement('div');
-            ovSection.innerHTML = '<h3 class="text-xl font-bold text-white mb-4">Tiempo de OV</h3>';
-            container.appendChild(ovSection);
-            renderMetric('Tiempo ANTES (OV)', 'Tiempo AHORA (OV)', 'Tiempo de OV');
+            const addGroup = (number, icon, title, description) => {
+                const group = document.createElement('div');
+                group.className = 'space-y-5';
+                group.innerHTML = `<div class="flex items-center gap-3 border-t border-slate-800/80 pt-6">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center shrink-0"><i class="fa-solid ${icon}"></i></div>
+                    <div><h3 class="text-lg font-extrabold text-white"><span class="text-blue-400">${number}.</span> ${esc(title)}</h3><p class="text-xs text-slate-400 mt-0.5">${esc(description)}</p></div>
+                </div>`;
+                container.appendChild(group);
+                return group;
+            };
 
-            activityGroups.forEach(group => {
-                const heading = document.createElement('div');
-                heading.innerHTML = `<h3 class="text-xl font-bold text-white border-t border-slate-800 pt-6 mb-4">${esc(group.title)}</h3>`;
-                container.appendChild(heading);
-                const activityTitle = group.title.replace(/^\d+\.\s*/, '');
-                renderMetric(group.before.hours, group.after.hours, `Horas - ${activityTitle}`);
-                renderMetric(group.before.frequency, group.after.frequency, `Veces/sem - ${activityTitle}`);
+            const ovGroup = addGroup(1, 'fa-file-invoice-dollar', 'Eficiencia en órdenes de venta', 'Tiempo de respuesta para crear o gestionar una orden de venta.');
+            renderMetric(ovGroup, 'Tiempo ANTES (OV)', 'Tiempo AHORA (OV)', 'Tiempo de respuesta de OV', 'Tiempo para crear o gestionar una OV');
+            activityGroups.forEach((group, index) => {
+                const el = addGroup(index + 2, group.icon, group.title, group.description);
+                renderMetric(el, group.before.hours, group.after.hours, 'Horas invertidas', 'Horas dedicadas');
+                renderMetric(el, group.before.frequency, group.after.frequency, 'Frecuencia semanal', 'Veces por semana');
             });
         }
 
-        function normalizeOpenResponse(value) {
-            return normalizeResponse(value)
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/[.,;:!?¿¡]+/g, '')
-                .replace(/\s+/g, ' ')
-                .trim();
-        }
-
-        function openResponseGroup(value) {
-            const normalized = normalizeOpenResponse(value);
-            if (/^(no|nada|ninguna|ninguno|ningun|todo bien|ninguna dificultad|sin comentarios|sin observaciones)$/.test(normalized)) {
-                return 'Sin observaciones';
-            }
-            return String(value).trim();
-        }
-
+        /* ---------- Preguntas abiertas ---------- */
         function updateOpenResponseSummary(data) {
             const container = document.getElementById('open-response-summary');
-            container.innerHTML = openResponseFields.map(field => {
-                const counts = {};
+            container.innerHTML = openResponseCategories.map((category, catIndex) => {
+                const field = category.field;
+                const map = {};
+                let total = 0;
                 data.forEach(row => {
                     const value = row[field];
                     if (!value || !String(value).trim()) return;
-                    const group = openResponseGroup(value);
-                    if (!counts[group]) counts[group] = { count: 0, examples: [] };
-                    counts[group].count += 1;
-                    if (group !== 'Sin observaciones' && counts[group].examples.length < 2) counts[group].examples.push(String(value).trim());
+                    total += 1;
+                    themesFor(field, value).forEach(theme => {
+                        if (!map[theme.id]) map[theme.id] = { theme, items: [] };
+                        map[theme.id].items.push({ text: String(value).trim(), canal: row['Canal'] || '' });
+                    });
                 });
-                const groups = Object.entries(counts).sort((a, b) => b[1].count - a[1].count);
-                const total = groups.reduce((sum, [, item]) => sum + item.count, 0);
-                const visibleGroups = groups.slice(0, 8);
-                const rows = visibleGroups.map(([label, item]) => {
-                    const percentage = total ? Math.round(item.count / total * 100) : 0;
-                    const example = item.examples.length ? `<span class="block text-[10px] text-slate-500 truncate" title="${esc(item.examples.join(' | '))}">${esc(item.examples[0])}</span>` : '';
-                    return `<div class="py-2 border-b border-slate-800 last:border-0">
-                        <div class="flex items-center justify-between gap-3 text-xs">
-                            <span class="text-slate-200 truncate" title="${esc(label)}">${esc(label)}</span>
-                            <strong class="text-blue-300 whitespace-nowrap">${item.count} · ${percentage}%</strong>
-                        </div>${example}
-                    </div>`;
+                const entries = Object.values(map).sort((a, b) => {
+                    const weight = e => e.theme.id === 'sin' ? -2 : e.theme.id === 'otros' ? -1 : e.items.length;
+                    return weight(b) - weight(a);
+                });
+                const withContent = total - (map.sin ? map.sin.items.length : 0);
+                const rows = entries.map(({ theme, items }, i) => {
+                    const percentage = total ? Math.round(items.length / total * 100) : 0;
+                    const unique = [];
+                    const seen = new Set();
+                    items.forEach(item => { const key = item.canal + '|' + normalizeOpenResponse(item.text); if (!seen.has(key)) { seen.add(key); unique.push(item); } });
+                    const list = unique.map(item => `<li class="flex items-start justify-between gap-3 py-1.5 border-t border-slate-800/60 first:border-0">
+                        <span class="text-[11px] leading-snug text-slate-300">${esc(item.text)}</span>
+                        <span class="chip shrink-0">${esc(item.canal)}</span></li>`).join('');
+                    const muted = theme.id === 'sin' ? 'opacity-70' : '';
+                    return `<details class="group py-2.5 border-b border-slate-800/70 last:border-0 ${muted}" ${i === 0 && theme.id !== 'sin' ? 'open' : ''}>
+                        <summary>
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[11px] shrink-0" style="background:${theme.color}22;color:${theme.color}"><i class="fa-solid ${theme.icon}"></i></span>
+                                <span class="flex-1 min-w-0 text-xs font-semibold text-slate-100 leading-tight">${esc(theme.label)}</span>
+                                <strong class="text-xs text-white whitespace-nowrap">${items.length}<span class="text-slate-400 font-medium"> · ${percentage}%</span></strong>
+                                <i class="fa-solid fa-chevron-right chev text-[9px] text-slate-500"></i>
+                            </div>
+                            <div class="theme-bar mt-2"><span style="width:${Math.max(percentage, 2)}%;background:${theme.color}"></span></div>
+                        </summary>
+                        <ul class="mt-2 pl-1 max-h-64 overflow-auto">${list}</ul>
+                    </details>`;
                 }).join('');
-                return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
-                    <h4 class="font-bold text-white text-sm">${esc(field)}</h4>
-                    <p class="text-xs text-slate-400 mt-1 mb-3">${total} respuestas abiertas con contenido</p>
-                    <div>${rows || '<p class="text-xs text-slate-500">Sin respuestas.</p>'}</div>
-                    ${groups.length > 8 ? `<p class="text-[10px] text-slate-500 mt-3">Mostrando las 8 respuestas o grupos más frecuentes.</p>` : ''}
+                return `<div class="card p-4 sm:p-5">
+                    <div class="flex items-center gap-3 mb-1">
+                        <i class="fa-solid ${category.icon} ${category.accent} text-lg"></i>
+                        <h4 class="font-extrabold text-white text-sm">${esc(category.title)}</h4>
+                    </div>
+                    <p class="text-xs text-slate-400">${esc(category.description)}</p>
+                    <div class="flex gap-2 mt-3 mb-2">
+                        <span class="chip">${total} respuestas</span>
+                        <span class="chip" style="color:#fcd34d">${withContent} con contenido</span>
+                    </div>
+                    <div>${rows || '<p class="text-xs text-slate-500 py-3">Sin respuestas.</p>'}</div>
                 </div>`;
             }).join('');
         }
 
+        /* ---------- Tabla ---------- */
         function updateTable(data) {
             const head = document.querySelector('#survey-table-body').parentElement.querySelector('thead');
-            head.innerHTML = `<tr>${columns.map(column => `<th class="sticky top-0 z-10 min-w-[135px] whitespace-normal bg-slate-950 py-3 px-4">${esc(column[1])}</th>`).join('')}</tr>`;
+            head.innerHTML = `<tr>${columns.map((c, i) => `<th class="min-w-[135px] whitespace-normal bg-slate-950 py-3 px-4 ${i === 0 ? 'sticky-col' : ''}">${esc(c[0])}</th>`).join('')}</tr>`;
             const query = document.getElementById('table-search').value.toLowerCase();
-            const visible = data.filter(row => columns.some(column => String(row[column[0]] ?? '').toLowerCase().includes(query)));
-            document.getElementById('survey-table-body').innerHTML = visible.map(row => `<tr class="hover:bg-slate-800/40 transition align-top">${columns.map((column, index) => `<td class="min-w-[135px] max-w-[320px] whitespace-normal break-words py-3 px-4 ${index === 0 ? 'font-semibold text-blue-400' : 'text-slate-300'}">${esc(row[column[0]])}</td>`).join('')}</tr>`).join('');
+            const visible = data.filter(row => columns.some(c => String(row[c[0]] ?? '').toLowerCase().includes(query)));
+            document.getElementById('survey-table-body').innerHTML = visible.map(row => `<tr class="hover:bg-slate-800/40 transition align-top even:bg-slate-900/30">${columns.map((c, i) => {
+                const val = esc(row[c[0]]);
+                if (i === 0) return `<td class="sticky-col py-3 px-4"><span class="chip" style="color:#93c5fd;border-color:rgba(59,130,246,.35)">${val}</span></td>`;
+                return `<td class="min-w-[135px] max-w-[320px] whitespace-normal break-words py-3 px-4 text-slate-300">${val}</td>`;
+            }).join('')}</tr>`).join('');
             document.getElementById('table-row-count').innerText = `Mostrando ${visible.length} de ${data.length} respuestas`;
         }
         function filterTable() { applyFilters(false); }
+
         function exportToCSV() {
-            const header = columns.map(column => column[0]);
-            const csv = [header, ...responseData.map(row => header.map(field => `"${String(row[field] ?? '').replace(/"/g, '""')}"`))].map(row => row.join(',')).join('\n');
-            const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); link.download = 'respuestas-google-forms.csv'; link.click(); URL.revokeObjectURL(link.href);
-        }
-
-        let presentationSlide = 0;
-        let presentationCharts = [];
-        const presentationSlides = [{ title: 'Resumen ejecutivo: ANTES vs AHORA', type: 'executive' }];
-
-        function getPresentationData() {
-            const channel = document.getElementById('company-filter').value;
-            const time = document.getElementById('time-filter').value;
-            return responseData.filter(row => {
-                const before = row['Tiempo ANTES (OV)'] || '';
-                const channelMatch = channel === 'ALL' || row['Canal'] === channel;
-                const timeMatch = time === 'ALL' || (time === 'less5' && before === 'Menos de 5-10 mins') || (time === '10-20' && before === 'Entre 10-20 mins') || (time === '20+' && (before === 'Entre 20-30 mins' || before === '40 mins o más'));
-                return channelMatch && timeMatch;
-            });
-        }
-
-        function participantMarkup(data) {
-            const byChannel = {};
-            data.forEach(row => {
-                const channel = row['Canal'] || 'Sin canal';
-                if (!byChannel[channel]) byChannel[channel] = [];
-                byChannel[channel].push(row['Nombre'] || row['Correo'] || 'Sin nombre');
-            });
-            return Object.keys(byChannel).sort().map(channel => `
-                <div class="border-b border-slate-800 pb-2 mb-2">
-                    <p class="font-semibold text-blue-300">${esc(channel)} <span class="text-slate-500">(${byChannel[channel].length})</span></p>
-                    <p class="text-xs text-slate-300">${byChannel[channel].map(esc).join(', ')}</p>
-                </div>`).join('') || '<p class="text-sm text-slate-500">Sin respuestas para este filtro.</p>';
-        }
-
-        function presentationChart(canvasId, data, field, title, legendId) {
-            const values = sortResponses([...new Set(data.map(row => row[field]).filter(Boolean))]);
-            const counts = values.map(value => data.filter(row => row[field] === value).length);
-            const legend = document.getElementById(legendId);
-            if (legend) {
-                legend.innerHTML = values.map((value, index) => `
-                    <div class="presentation-legend-item" title="${esc(value)}">
-                        <span class="presentation-legend-swatch" style="background:${colorForResponse(value)}"></span>
-                        <span class="truncate">${esc(value)} — ${counts[index]} ${counts[index] === 1 ? 'persona' : 'personas'}</span>
-                    </div>`).join('');
-            }
-            const chart = new Chart(document.getElementById(canvasId), {
-                type: 'doughnut',
-                data: { labels: values, datasets: [{ data: counts, backgroundColor: values.map(colorForResponse), borderWidth: 0 }] },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        title: { display: Boolean(title), text: title, color: '#f8fafc', font: { size: 14 } },
-                        legend: { display: false }
-                    }
-                }
-            });
-            presentationCharts.push(chart);
-        }
-
-        function renderPresentationSlide() {
-            presentationCharts.splice(0).forEach(chart => chart.destroy());
-            const data = getPresentationData();
-            const slide = presentationSlides[presentationSlide];
-            const container = document.getElementById('presentation-slides');
-            document.getElementById('presentation-title').textContent = slide.title;
-            document.getElementById('presentation-counter').textContent = `${presentationSlide + 1} / ${presentationSlides.length}`;
-            document.getElementById('presentation-navigation').classList.add('hidden');
-            if (slide.type === 'executive') {
-                const metrics = [
-                    { title: 'Tiempo de OV', fields: ['Tiempo ANTES (OV)', 'Tiempo AHORA (OV)'] },
-                    { title: 'Seguimiento de mis OV de venta', fields: ['Horas ANTES - Status/seguimiento', 'Horas AHORA - Status/seguimiento'], frequency: ['Veces/sem ANTES - Status/seguimiento', 'Veces/sem AHORA - Status/seguimiento'] },
-                    { title: 'Consulta de inventario', fields: ['Horas ANTES - Inventario', 'Horas AHORA - Inventario'], frequency: ['Veces/sem ANTES - Inventario', 'Veces/sem AHORA - Inventario'] },
-                    { title: 'Seguimiento a gestión de crédito', fields: ['Horas ANTES - Gestión de crédito', 'Horas AHORA - Gestión de crédito'], frequency: ['Veces/sem ANTES - Gestión de crédito', 'Veces/sem AHORA - Gestión de crédito'] }
-                ];
-                container.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 bg-slate-900 rounded-2xl p-4">
-                    <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        ${metrics.map((metric, index) => `<div class="bg-slate-950/70 rounded-xl p-3 ${metric.frequency ? 'sm:col-span-2' : ''}">
-                            <h3 class="text-sm font-bold text-white mb-1">${metric.title}</h3>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div><p class="text-[10px] text-blue-300 text-center">HORAS ANTES</p><div class="relative h-36"><canvas id="executive-chart-${index}-before"></canvas></div><div id="executive-legend-${index}-before" class="presentation-legend"></div></div>
-                                <div><p class="text-[10px] text-emerald-300 text-center">HORAS AHORA</p><div class="relative h-36"><canvas id="executive-chart-${index}-after"></canvas></div><div id="executive-legend-${index}-after" class="presentation-legend"></div></div>
-                                ${metric.frequency ? `<div><p class="text-[10px] text-blue-300 text-center">VECES/SEM ANTES</p><div class="relative h-36"><canvas id="executive-chart-${index}-frequency-before"></canvas></div><div id="executive-legend-${index}-frequency-before" class="presentation-legend"></div></div>
-                                <div><p class="text-[10px] text-emerald-300 text-center">VECES/SEM AHORA</p><div class="relative h-36"><canvas id="executive-chart-${index}-frequency-after"></canvas></div><div id="executive-legend-${index}-frequency-after" class="presentation-legend"></div></div>` : ''}
-                            </div>
-                        </div>`).join('')}
-                    </div>
-                    <div class="bg-slate-950/70 rounded-xl p-4">
-                        <h3 class="font-bold text-white text-sm mb-2"><i class="fa-solid fa-users text-blue-400 mr-2"></i>Participantes por canal</h3>
-                        <div class="max-h-[34rem] overflow-auto">${participantMarkup(data)}</div>
-                    </div>
-                </div>`;
-                metrics.forEach((metric, index) => {
-                    presentationChart(`executive-chart-${index}-before`, data, metric.fields[0], '', `executive-legend-${index}-before`);
-                    presentationChart(`executive-chart-${index}-after`, data, metric.fields[1], '', `executive-legend-${index}-after`);
-                    if (metric.frequency) {
-                        presentationChart(`executive-chart-${index}-frequency-before`, data, metric.frequency[0], '', `executive-legend-${index}-frequency-before`);
-                        presentationChart(`executive-chart-${index}-frequency-after`, data, metric.frequency[1], '', `executive-legend-${index}-frequency-after`);
-                    }
-                });
-                return;
-            }
-            const chartIds = ['presentation-chart-before', 'presentation-chart-after'];
-            container.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div class="bg-slate-900 rounded-2xl p-5"><div class="relative h-80"><canvas id="${chartIds[0]}"></canvas></div></div>
-                    <div class="bg-slate-900 rounded-2xl p-5"><div class="relative h-80"><canvas id="${chartIds[1]}"></canvas></div></div>
-                    ${slide.frequency ? `<div class="md:col-span-2 bg-slate-900 rounded-2xl p-5">
-                        <h4 class="font-semibold text-white mb-3">Frecuencia semanal: ANTES vs AHORA</h4>
-                        <div class="grid grid-cols-2 gap-4 text-sm">
-                            <div><p class="text-blue-300 mb-2">ANTES</p>${frequencySummary(data, slide.frequency[0])}</div>
-                            <div><p class="text-emerald-300 mb-2">AHORA</p>${frequencySummary(data, slide.frequency[1])}</div>
-                        </div>
-                    </div>` : ''}
-                </div>
-                <div class="bg-slate-900 rounded-2xl p-5">
-                    <h4 class="font-semibold text-white mb-3"><i class="fa-solid fa-users text-blue-400 mr-2"></i>Personas y canales</h4>
-                    <div class="max-h-[28rem] overflow-auto">${participantMarkup(data)}</div>
-                </div>
-            </div>`;
-            presentationChart(chartIds[0], data, slide.fields[0], `${slide.title} - ANTES`);
-            presentationChart(chartIds[1], data, slide.fields[1], `${slide.title} - AHORA`);
-        }
-
-        function frequencySummary(data, field) {
-            const counts = {};
-            data.forEach(row => { const value = row[field]; if (value) counts[value] = (counts[value] || 0) + 1; });
-            return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([value, count]) => `<p class="flex justify-between border-b border-slate-800 py-1"><span>${esc(value)}</span><strong>${count}</strong></p>`).join('') || '<p class="text-slate-500">Sin datos</p>';
-        }
-
-        function openPresentation() {
-            presentationSlide = 0;
-            document.getElementById('presentation-view').classList.remove('hidden');
-            renderPresentationSlide();
-        }
-        function closePresentation() {
-            presentationCharts.splice(0).forEach(chart => chart.destroy());
-            document.getElementById('presentation-view').classList.add('hidden');
-        }
-        function changePresentationSlide(step) {
-            presentationSlide = (presentationSlide + step + presentationSlides.length) % presentationSlides.length;
-            renderPresentationSlide();
+            const header = columns.map(c => c[0]);
+            const csv = [header, ...responseData.map(row => header.map(f => `"${String(row[f] ?? '').replace(/"/g, '""')}"`))].map(r => r.join(',')).join('\n');
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
+            link.download = 'respuestas-google-forms.csv';
+            link.click();
+            URL.revokeObjectURL(link.href);
         }
     </script>
-    <!-- Modo presentación para junta directiva -->
-    <section id="presentation-view" class="hidden fixed inset-0 z-[60] overflow-auto bg-slate-950 p-4 sm:p-8">
-        <div class="max-w-7xl mx-auto">
-            <div class="flex items-center justify-between mb-5">
-                <div>
-                    <p class="text-xs uppercase tracking-widest text-blue-400">Presentación ejecutiva</p>
-                    <h2 id="presentation-title" class="text-2xl sm:text-3xl font-bold text-white"></h2>
-                </div>
-                <button onclick="closePresentation()" class="px-3 py-2 text-sm text-slate-300 hover:text-white bg-slate-800 rounded-lg">
-                    <i class="fa-solid fa-xmark"></i> Cerrar
-                </button>
-            </div>
-            <div id="presentation-slides"></div>
-            <div id="presentation-navigation" class="flex items-center justify-between mt-5">
-                <button onclick="changePresentationSlide(-1)" class="px-4 py-2 text-sm bg-slate-800 hover:bg-slate-700 rounded-lg text-white">
-                    <i class="fa-solid fa-arrow-left"></i> Anterior
-                </button>
-                <span id="presentation-counter" class="text-sm text-slate-400"></span>
-                <button onclick="changePresentationSlide(1)" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-500 rounded-lg text-white">
-                    Siguiente <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-        </div>
-    </section>
-
 </body>
 </html>
