@@ -183,7 +183,7 @@
             <div class="mb-5">
                 <span class="section-eyebrow">Voz de los usuarios</span>
                 <h3 class="font-extrabold text-white text-xl mt-1">Preguntas abiertas por tema</h3>
-                <p class="text-xs text-slate-400 mt-1 max-w-3xl">Las respuestas se agrupan automáticamente por tema. Una respuesta puede pertenecer a más de un tema. Las respuestas equivalentes a “No”, “Ninguna”, “Todo bien”, etc. se consolidan en “Sin observaciones”. Despliega cada tema para ver los comentarios originales.</p>
+                <p class="text-xs text-slate-400 mt-1 max-w-3xl">Las respuestas se agrupan por tema (clasificación manual revisada). Una respuesta puede pertenecer a más de un tema. Las respuestas equivalentes a “No”, “Ninguna”, “Todo bien”, etc. se consolidan en “Sin observaciones”. Despliega cada tema para ver los comentarios originales.</p>
             </div>
             <div id="open-response-summary" class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start"></div>
         </section>
@@ -318,8 +318,8 @@
             senal: T('senal', 'Señal e internet', 'fa-wifi', '#06b6d4', /senal|internet/),
             inventario: T('inventario', 'Inventario y fechas de vencimiento', 'fa-boxes-stacked', '#8b5cf6', /inventario|existencia|disponibilidad|bodega|vencimiento|pendientes de entrega|cds/),
             catalogo: T('catalogo', 'Catálogo de productos y presentaciones', 'fa-tags', '#a855f7', /novifor|foavet|no estan en el sistema|presentacion|fichas tecnicas|codigos|items que no|multidestino|productos y precios/),
-            precios: T('precios', 'Precios, promociones y listas', 'fa-percent', '#ec4899', /precio|promocion|promoviones|descuento/),
-            credito: T('credito', 'Crédito, bloqueos y ventas al contado', 'fa-lock', '#3b82f6', /contado|bloquead|bloqueo|liberacion|libere|reconfirm|confirmacion|confirmarlas|boleta|aprobar|credito|moneda/),
+            precios: T('precios', 'Precios, promociones y moneda', 'fa-percent', '#ec4899', /precio|promocion|promoviones|descuento|moneda|quetzal/),
+            credito: T('credito', 'Crédito, bloqueos y ventas al contado', 'fa-lock', '#3b82f6', /contado|bloquead|bloqueo|liberacion|libere|reconfirm|boleta|aprobar|credito/),
             documentos: T('documentos', 'Facturas y descarga de documentos', 'fa-file-arrow-down', '#14b8a6', /factura|descargar|descarga|pdf|excel|recibos|estados? de cuenta/),
             seguimiento: T('seguimiento', 'Seguimiento y estado de las órdenes', 'fa-route', '#0ea5e9', /estatus|seguimiento|estado de la orden|tracking|notificacion|ordenes abiertas/),
             edicion: T('edicion', 'Edición y manejo de líneas de la OV', 'fa-pen-to-square', '#f97316', /modificar|editar|eliminar|eliminacion|correccion|cambios|lineas|repetir pedidos|errores de destino|sin finalizar/),
@@ -344,17 +344,91 @@
             { field: 'Sugerencias y nuevas funcionalidades', title: 'Sugerencias y nuevas funcionalidades', icon: 'fa-lightbulb', accent: 'text-emerald-400', description: 'Ideas y solicitudes para futuras versiones.' }
         ];
         const OTHERS = { id: 'otros', label: 'Otros comentarios', icon: 'fa-ellipsis', color: '#94a3b8' };
-        const NONE = { id: 'sin', label: 'Sin observaciones', icon: 'fa-check', color: '#475569' };
+        const NONE = { id: 'sin', label: 'Sin observaciones / Todo bien', icon: 'fa-check', color: '#475569' };
 
         function normalizeOpenResponse(value) {
             return normalizeResponse(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.,;:!?¿¡"']+/g, '').replace(/\s+/g, ' ').trim();
         }
-        const emptyRe = /^(no|no aun|aun nada|aun no|nada|nada mas|nada mas|ningun[oa]?|ningua|bien|sugerencia|todo (bien|ok|perfecto|en orden|esta bien)( por ahora)?|hasta el momento( todo)? (bien|no|ok)|por (el|los) momentos?( todo)? ok|por el momento ok|sin (comentarios|observaciones|problemas)|no hay (problemas|dificultades)|no existe ninguna dificultad|ningun problema|ninguna dificultad|lo sugerido ya esta 3n la app|lo sugerido ya esta en la app)$/;
-        function themesFor(field, value) {
+        const emptyRe = /^(no|no aun|aun nada|aun no|nada|nada mas|ningun[oa]?|ningua|bien|sugerencia|todo (bien|ok|perfecto|en orden|esta bien)( por ahora)?|hasta el momento( todo)? (bien|no|ok)|por (el|los) momentos?( todo)? ok|por el momento ok|sin (comentarios|observaciones|problemas)|no hay (problemas|dificultades)|no existe ninguna dificultad|ningun problema|ninguna dificultad|lo sugerido ya esta 3n la app|lo sugerido ya esta en la app|ha mejorado mucho vamos por buen camino|no es bastante practico y facil de utilizar la app|para mi es una buena herramienta que no ha venido a facilitar la ejecucion|hasta el momento la app tiene todo lo necesario para nuestro uso|se han ido corrigiendo los problemas que teniamos hasta el momento todo marcha bien|de momento han mejordo las que hemos ido sugeriendo mediante el grupo de whatsapp)$/;
+
+        /* Clasificación manual por # de respuesta: [Dificultad, Aspectos a mejorar, Sugerencias] */
+        const manualThemes = {
+          1:[['credito','logistica'],['edicion'],['edicion']],
+          2:[['documentos'],['sin'],['positivo']],
+          3:[['sin'],['credito'],['credito']],
+          4:[['senal'],['acceso'],['acceso']],
+          5:[['inventario','documentos'],['inventario','catalogo'],['acceso']],
+          6:[['seguimiento'],['sin'],['sin']],
+          7:[['sin'],['velocidad'],['sin']],
+          8:[['sin'],['precios'],['sin']],
+          9:[['positivo'],['positivo'],['sin']],
+          10:[['documentos'],['documentos'],['documentos']],
+          11:[['velocidad','catalogo'],['velocidad'],['precios']],
+          12:[['dispositivo'],['seguimiento'],['credito']],
+          13:[['positivo'],['credito'],['logistica']],
+          14:[['velocidad'],['velocidad'],['sin']],
+          15:[['sin'],['inventario'],['documentos']],
+          16:[['sin'],['inventario'],['sin']],
+          17:[['sin'],['sin'],['precios']],
+          18:[['extensos'],['inventario'],['logistica']],
+          19:[['credito'],['sin'],['documentos']],
+          20:[['sin'],['sin'],['positivo']],
+          21:[['sin'],['sin'],['pais']],
+          22:[['sin'],['edicion'],['sin']],
+          23:[['sin'],['pais'],['catalogo']],
+          24:[['precios'],['catalogo','pais'],['reportes','seguimiento']],
+          25:[['seguimiento'],['acceso'],['reportes']],
+          26:[['inventario'],['sin'],['inventario']],
+          27:[['sin'],['actualizaciones'],['sin']],
+          28:[['sin'],['sin'],['sin']],
+          29:[['sin'],['velocidad'],['documentos']],
+          30:[['sin'],['acceso'],['acceso','documentos']],
+          31:[['sin'],['sin'],['precios']],
+          32:[['catalogo'],['documentos'],['documentos']],
+          33:[['sin'],['actualizaciones'],['sin']],
+          34:[['seguimiento'],['seguimiento'],['seguimiento']],
+          35:[['catalogo','actualizaciones'],['inventario'],['sin']],
+          36:[['estabilidad','extensos'],['edicion'],['credito']],
+          37:[['velocidad'],['inventario'],['inventario']],
+          38:[['sin'],['otros'],['reportes']],
+          39:[['precios'],['precios'],['precios']],
+          40:[['sin'],['positivo'],['catalogo']],
+          41:[['sin'],['sin'],['sin']],
+          42:[['sin'],['reportes'],['sin']],
+          43:[['sin'],['sin'],['velocidad']],
+          44:[['sin'],['positivo'],['sin']],
+          45:[['estabilidad'],['extensos','velocidad'],['seguimiento']],
+          46:[['estabilidad','credito'],['estabilidad','extensos'],['estabilidad','dispositivo','edicion']],
+          47:[['sin'],['documentos'],['documentos']],
+          48:[['sin'],['sin'],['sin']],
+          49:[['pais'],['inventario'],['sin']],
+          50:[['inventario'],['acceso'],['proyecciones']],
+          51:[['inventario'],['acceso'],['proyecciones']],
+          52:[['edicion'],['proyecciones'],['inventario']],
+          53:[['sin'],['edicion'],['seguimiento']],
+          54:[['sin'],['catalogo'],['sin']],
+          55:[['inventario'],['senal'],['documentos']],
+          56:[['sin'],['estabilidad'],['estabilidad']],
+          57:[['sin'],['sin'],['sin']],
+          58:[['senal'],['sin'],['sin']],
+          59:[['inventario'],['inventario'],['documentos','inventario']],
+          60:[['estabilidad'],['sin'],['sin']],
+          61:[['sin'],['sin'],['sin']],
+          62:[['sin'],['documentos'],['documentos']]
+        };
+        const fieldIndex = { 'Dificultad que aún experimenta': 0, 'Aspectos a mejorar': 1, 'Sugerencias y nuevas funcionalidades': 2 };
+        const themeById = id => id === 'sin' ? NONE : id === 'otros' ? OTHERS : themeDefs[id];
+
+        function themesFor(field, value, row) {
+            // 1) Clasificación manual (precisa)
+            const manual = row && manualThemes[row['#']];
+            if (manual) return manual[fieldIndex[field]].map(themeById);
+
+            // 2) Respaldo automático para respuestas nuevas
             const text = normalizeOpenResponse(value);
             if (!text || emptyRe.test(text)) return [NONE];
             const found = (themesByField[field] || []).map(id => themeDefs[id]).filter(theme => theme.re.test(text));
-            return found.length ? found : [OTHERS];
+            return found.length ? found.slice(0, 2) : [OTHERS];
         }
 
         /* ---------- Arranque ---------- */
@@ -434,7 +508,10 @@
             const improved = data.filter(r => rankOf(r['Tiempo AHORA (OV)']) < rankOf(r['Tiempo ANTES (OV)'])).length;
             const fastBefore = data.filter(r => r['Tiempo ANTES (OV)'] === 'Menos de 5-10 mins').length;
             const fastAfter = data.filter(r => r['Tiempo AHORA (OV)'] === 'Menos de 5-10 mins').length;
-            const noDiff = data.filter(r => r['Dificultad que aún experimenta'] && themesFor('Dificultad que aún experimenta', r['Dificultad que aún experimenta'])[0].id === 'sin').length;
+            const noDiff = data.filter(r => {
+                const id = themesFor('Dificultad que aún experimenta', r['Dificultad que aún experimenta'], r)[0].id;
+                return id === 'sin' || id === 'positivo';
+            }).length;
             document.getElementById('kpi-total-responses').innerText = total;
             document.getElementById('kpi-channels').innerText = `${new Set(data.map(r => r['Canal'])).size} canales`;
             document.getElementById('kpi-improved').innerText = `${pct(improved)}%`;
@@ -548,7 +625,7 @@
         /* ---------- Preguntas abiertas ---------- */
         function updateOpenResponseSummary(data) {
             const container = document.getElementById('open-response-summary');
-            container.innerHTML = openResponseCategories.map((category, catIndex) => {
+            container.innerHTML = openResponseCategories.map((category) => {
                 const field = category.field;
                 const map = {};
                 let total = 0;
@@ -556,15 +633,12 @@
                     const value = row[field];
                     if (!value || !String(value).trim()) return;
                     total += 1;
-                    themesFor(field, value).forEach(theme => {
+                    themesFor(field, value, row).forEach(theme => {
                         if (!map[theme.id]) map[theme.id] = { theme, items: [] };
                         map[theme.id].items.push({ text: String(value).trim(), canal: row['Canal'] || '' });
                     });
                 });
-                const entries = Object.values(map).sort((a, b) => {
-                    const weight = e => e.theme.id === 'sin' ? -2 : e.theme.id === 'otros' ? -1 : e.items.length;
-                    return weight(b) - weight(a);
-                });
+                const entries = Object.values(map).sort((a, b) => b.items.length - a.items.length || a.theme.label.localeCompare(b.theme.label));
                 const withContent = total - (map.sin ? map.sin.items.length : 0);
                 const rows = entries.map(({ theme, items }, i) => {
                     const percentage = total ? Math.round(items.length / total * 100) : 0;
